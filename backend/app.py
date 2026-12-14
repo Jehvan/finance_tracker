@@ -218,6 +218,22 @@ def logout():
     return response
 
 
+@app.route("/api/health", methods=["GET"])
+def health():
+    """Deliberately public: the target for an uptime pinger (cron-job.org /
+    UptimeRobot every ~10 min) that keeps Render's free instance from sleeping
+    after 15 idle minutes. Runs `SELECT 1` so Supabase's free project sees
+    activity too and doesn't pause. Returns no data and no error details.
+    Flask answers HEAD on GET routes, so HEAD-only pingers work as well."""
+    try:
+        cur = get_db().cursor()
+        cur.execute("SELECT 1")
+        cur.fetchone()
+    except psycopg2.Error:
+        return jsonify({"ok": False}), 503
+    return jsonify({"ok": True})
+
+
 # ---------- DB setup ----------
 
 def get_db():

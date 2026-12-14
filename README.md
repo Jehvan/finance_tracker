@@ -105,10 +105,13 @@ and daily while overdue — names and due dates only, never amounts. You can als
 
 ## Notes
 
-- Render's **free web services spin down after ~15 min of inactivity** and take a few
-  seconds to wake back up on the next request — expect a short delay the first time you
-  open the app after a while. Data is unaffected by this since it now lives in Supabase,
-  not on Render's filesystem.
+- Render's **free web services spin down after ~15 min without requests** and take up to a
+  minute to wake. To keep the API awake, point a free uptime pinger at
+  `https://<your-api>.onrender.com/api/health` every **10 minutes** (cron-job.org or UptimeRobot;
+  GitHub Actions schedules run too late for this). `/api/health` is public, returns only
+  `{"ok": true}`, and runs `SELECT 1`, which also keeps Supabase's free project from pausing.
+  One always-on free service uses ~744 of Render's 750 free instance-hours a month, so don't
+  keep a second free web service awake the same way.
 - Supabase's free tier project pauses after 1 week of inactivity too — opening the app
   occasionally keeps both sides awake, or you can manually unpause it in the Supabase
   dashboard if it happens.
