@@ -106,12 +106,14 @@ and daily while overdue — names and due dates only, never amounts. You can als
 ## Notes
 
 - Render's **free web services spin down after ~15 min without requests** and take up to a
-  minute to wake. To keep the API awake, point a free uptime pinger at
-  `https://<your-api>.onrender.com/api/health` every **10 minutes** (cron-job.org or UptimeRobot;
-  GitHub Actions schedules run too late for this). `/api/health` is public, returns only
-  `{"ok": true}`, and runs `SELECT 1`, which also keeps Supabase's free project from pausing.
-  One always-on free service uses ~744 of Render's 750 free instance-hours a month, so don't
-  keep a second free web service awake the same way.
+  minute to wake, so the first visit after a quiet spell is slow. This app is fine with that and
+  isn't kept awake. If you ever want it always-on, point a free pinger (cron-job.org or
+  UptimeRobot, not GitHub Actions, whose schedules run late) at `/api/health` every 10 minutes;
+  it's public and returns only `{"ok": true}`. Mind Render's 750 free instance-hours per
+  workspace per month: one always-on service uses ~744, so two can't both stay awake.
+- The daily bill-reminder workflow queries the database every morning, which keeps Supabase's
+  free project from pausing. GitHub disables scheduled workflows after 60 days without repo
+  activity; re-enable it under Actions → Bill reminders if you get that email.
 - Supabase's free tier project pauses after 1 week of inactivity too — opening the app
   occasionally keeps both sides awake, or you can manually unpause it in the Supabase
   dashboard if it happens.

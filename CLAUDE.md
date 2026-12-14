@@ -26,8 +26,8 @@ API tests TRUNCATE tables: `TEST_DATABASE_URL` must be a throwaway local DB, nev
 - `backend/app.py`: every route, auth (`@require_auth` sets `g.user_id` from the JWT `sub`) and `init_db()`.
   Browser auth is an HttpOnly `ft_session` cookie (SameSite=Strict, Path=/api); `Authorization:
   Bearer` still works for tests/non-browser clients. Login is rate limited via `login_failures`.
-  `/api/health` is intentionally public (keep-alive target for an external pinger every 10 min;
-  `SELECT 1` also keeps Supabase awake); keep it free of data and error details.
+  `/api/health` is intentionally public (optional uptime/keep-alive target; not pinged today,
+  the API is allowed to sleep on Render's free plan); keep it free of data and error details.
 - `backend/recurring.py`: pure Subscriptions & Bills logic (due-date advancing, cost
   normalization, validation). No Flask or DB imports, so keep new logic there.
 - `backend/push.py`: web push (subscription validation with a push-service host allowlist, VAPID,
